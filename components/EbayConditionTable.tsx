@@ -59,6 +59,7 @@ const EbayConditionTable = ({ condition, listings }: Props) => {
 								key={game.id}
 								hover
 								sx={{ backgroundColor: '#616161', cursor: 'pointer' }}
+								onClick={() => window.open(game.url, '_blank', 'noopener,noreferrer')}
 							>
 								<TableCell>{game.price}</TableCell>
 								<TableCell>{game.feedback}</TableCell>
