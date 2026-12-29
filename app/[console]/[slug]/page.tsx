@@ -1,77 +1,89 @@
-'use client';
-
-import { Typography, Grid, Divider } from '@mui/material';
-import { useSearchParams } from 'next/navigation';
-import TitleShadow from '@/components/styled/TitleShadow';
-import Details from '@/components/gameDetailPage/Details';
-import Screenshots from '@/components/gameDetailPage/Screenshots';
-import EbayContainer from '@/components/EbayContainer';
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import Videos from '@/components/gameDetailPage/Videos';
+import { all, catalog, group, letterPath, gamePath, origin } from '@/lib/catalog';
+import { Breadcrumbs, Schema } from '@/components/Catalog';
+import BuyerSidebar from '@/components/BuyerSidebar';
+import { pricesFor } from '@/lib/ebay';
+import EbayContainer from '@/components/EbayContainer';
 
-const GameDetailPage = () => {
-	const searchParams = useSearchParams();
-	const platform = searchParams.get('platform');
-	const gameId = searchParams.get('id');
-	const gameName = searchParams.get('name');
-
-	if (!platform || !gameId || !gameName) {
-		return (
-			<Grid container spacing={2}>
-				<Grid
-					size={12}
-					sx={{ display: 'flex', marginBottom: '2rem' }}
-					justifyContent="center"
-					alignItems="center"
-				>
-					<Typography variant="h6">
-						Missing URL parameters. Please go back and re-select a game.
-					</Typography>
-				</Grid>
-			</Grid>
-		);
-	}
-
+type Props = { params: Promise<{ console: string; slug: string }> };
+export const dynamic = 'force-dynamic';
+async function load({ params }: Props) {
+	const { console: platform, slug } = await params;
+	const p = catalog(platform) ?? notFound();
+	const g = p.bySlug.get(slug) ?? notFound();
+	return { p, g, path: gamePath(p, g) };
+}
+export async function generateMetadata(props: Props) {
+	const { p, g, path } = await load(props);
+	return {
+		title: g.name + ' for ' + p.name + ' – Used Game Prices & Listings',
+		description:
+			'Compare used ' +
+			g.name +
+			' prices for ' +
+			p.name +
+			'. Browse eBay listings by condition, shipping cost and seller feedback.',
+		alternates: { canonical: path },
+	};
+}
+export default async function Page(props: Props) {
+	const { p, g, path } = await load(props);
+	const results = await pricesFor(g.name, p.slug);
+	const letter = group(g.name);
+	const others = all().filter((c) => c !== p && c.byId.has(g.id));
 	return (
-		<Grid container spacing={2}>
-			<Grid
-				size={12}
-				sx={{ display: 'flex', marginBottom: '2rem' }}
-				justifyContent="center"
-				alignItems="center"
-			>
-				<Typography variant="h1" display="flex" justifyContent="center">
-					<TitleShadow>
-						{gameName} - {platform}
-					</TitleShadow>
-				</Typography>
-			</Grid>
-			<Grid size={12}>
-				<Typography variant="h6">
-					Used Video Game listings from <strong>ebay</strong>
-				</Typography>
-			</Grid>
-			<Grid size={{ xs: 12, md: 9, lg: 9 }}>
-				<EbayContainer game={gameName} platform={platform} />
-			</Grid>
-			<Grid
-				size={{ lg: 3, md: 3, sm: 12, xs: 12 }}
-				sx={{ border: '1px solid grey', padding: '1rem' }}
-			>
-				<Details id={gameId} name={gameName} />
-				<Divider variant="middle" sx={{ margin: '1rem 0' }} />
-				<Screenshots id={gameId} name={gameName} />
-				<Divider variant="middle" sx={{ margin: '1rem 0' }} />
-				<Videos name={gameName} platform={platform} />
-				<Divider variant="middle" sx={{ margin: '1rem 0' }} />
-				<Typography sx={{ fontSize: '0.7rem' }}>
-					<Link href="https://rawg.io/" target="_blank" rel="noopener noreferrer">
-						{gameName} screenshots and description from RAWG Video Games Database
-					</Link>
-				</Typography>
-			</Grid>
-		</Grid>
+		<>
+			<Breadcrumbs
+				items={[
+					[p.name, '/' + p.slug],
+					[letter.toUpperCase(), letterPath(p, letter)],
+					[g.name, path],
+				]}
+			/>
+			<Schema
+				value={{
+					'@type': 'VideoGame',
+					name: g.name,
+					url: origin + path,
+					gamePlatform: p.name,
+				}}
+			/>
+			<h1>
+				{g.name} – {p.name}
+			</h1>
+			<div className="detail">
+				<div>
+					<h2>Compare eBay listings</h2>
+					<p>
+						Check each listing for the correct {p.name} edition and included accessories. We
+						may earn a commission on purchases.
+					</p>
+					<EbayContainer game={g.name} platform={p.name} results={results} />
+				</div>
+				<BuyerSidebar
+					game={g.name}
+					gameId={g.id}
+					slug={p.slug}
+					platform={p.name}
+					results={results}
+				>
+					{others.length > 0 && (
+						<>
+							<h2>Also available on</h2>
+							<ul>
+								{others.map((c) => (
+									<li key={c.slug}>
+										<Link prefetch={false} href={gamePath(c, c.byId.get(g.id)!)}>
+											{c.name}
+										</Link>
+									</li>
+								))}
+							</ul>
+						</>
+					)}
+				</BuyerSidebar>
+			</div>
+		</>
 	);
-};
-
-export default GameDetailPage;
+}

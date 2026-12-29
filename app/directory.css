@@ -1,0 +1,170 @@
+.directory {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 2rem 1.5rem;
+	overflow-wrap: anywhere;
+}
+.directory h1 {
+	font-size: clamp(1.9rem, 4.7vw, 2.85rem);
+	line-height: 1.12;
+	letter-spacing: -0.025em;
+}
+.directory h2 {
+	margin: 1.75rem 0 1rem;
+	font-size: clamp(1.35rem, 3vw, 1.75rem);
+	line-height: 1.2;
+}
+.directory h3 {
+	font-size: 1.17rem;
+	line-height: 1.35;
+}
+.directory p {
+	margin: 1rem 0;
+	line-height: 1.65;
+}
+.catalog-counts {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	margin: 1.5rem 0 2rem;
+	border-block: 1px solid #585d5d;
+	padding: 1.1rem 0;
+	text-align: center;
+}
+.catalog-counts div {
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: flex-end;
+	padding-inline: 0.35rem;
+}
+.catalog-counts div + div {
+	border-left: 1px solid #585d5d;
+}
+.catalog-counts dt {
+	font-size: 0.92rem;
+	color: #ddd;
+}
+.catalog-counts dd {
+	margin: 0;
+	line-height: 1.2;
+	font-size: clamp(1.45rem, 4vw, 2rem);
+	font-weight: bold;
+	color: #80deea;
+}
+.manufacturers,
+.site-footer nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem 1.2rem;
+}
+.manufacturers {
+	border-bottom: 1px solid #585d5d;
+	padding-bottom: 1rem;
+	margin-bottom: 1.75rem;
+}
+.manufacturers a {
+	padding: 0.3rem 0;
+	font-weight: 600;
+}
+.manufacturers [aria-current] {
+	color: white;
+	text-decoration: underline;
+	text-underline-offset: 0.35em;
+}
+.console-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 2rem;
+}
+.console-grid h3 a {
+	color: white;
+}
+.console-grid a:hover,
+.site-footer a:hover {
+	text-decoration: underline;
+}
+.console-grid .all-games {
+	color: #baa3a3;
+	font-style: italic;
+}
+.console-grid .featured-list {
+	padding-left: 1.2rem;
+}
+.buyer-guide section {
+	border-top: 1px solid #585d5d;
+	margin-top: 2.5rem;
+}
+.buyer-guide h3 {
+	font-size: 1.08rem;
+	margin-top: 1.25rem;
+	color: #80deea;
+}
+.buyer-guide p {
+	max-width: 76ch;
+	margin: 0.5rem 0 1rem;
+}
+.home-faq details {
+	border-bottom: 1px solid #585d5d;
+}
+.home-faq summary {
+	cursor: pointer;
+	padding: 0.95rem 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+}
+.home-faq summary::-webkit-details-marker {
+	display: none;
+}
+.home-faq summary::after {
+	content: '+';
+	color: #80deea;
+	font-size: 1.35rem;
+	line-height: 1;
+}
+.home-faq details[open] summary::after {
+	content: '−';
+}
+.home-faq summary h3 {
+	margin: 0;
+}
+.home-faq summary:hover h3 {
+	color: white;
+}
+.site-footer {
+	margin-top: auto;
+	padding: 1.25rem;
+	text-align: center;
+	border-top: 1px solid #585d5d;
+	font-size: 0.92rem;
+}
+.site-footer nav {
+	justify-content: center;
+}
+.site-footer p {
+	margin-bottom: 0.75rem;
+	color: #ddd;
+}
+.directory .crumbs {
+	margin-bottom: 1.5rem;
+}
+@media (max-width: 850px) {
+	.console-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 560px) {
+	.directory {
+		padding: 1.35rem 1rem;
+	}
+	.console-grid {
+		grid-template-columns: 1fr;
+		gap: 1.6rem;
+	}
+	.catalog-counts dt {
+		font-size: 0.82rem;
+	}
+	.console-grid .featured-list {
+		line-height: 1.85;
+	}
+}

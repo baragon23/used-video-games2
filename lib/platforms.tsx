@@ -286,7 +286,7 @@ const platforms: Platform[] = [
 			{ id: 26002, name: 'Wii Sports Resort' },
 			{ id: 25414, name: 'Super Smash Bros. Brawl' },
 			{ id: 734626, name: 'New Super Mario Bros. Wii' },
-			{ id: 26193, name: 'Wii Play' },
+			{ id: 24901, name: 'Wii Play' },
 			{ id: 26193, name: 'Just Dance' },
 			{ id: 25482, name: 'Wii Fit' },
 			{ id: 24875, name: 'Pokémon Battle Revolution' },

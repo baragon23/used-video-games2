@@ -1,120 +1,58 @@
-'use client';
+import { Schema } from '@/components/Catalog';
+import ConsoleDirectory from '@/components/ConsoleDirectory';
+import BuyerGuide from '@/components/BuyerGuide';
+import { all, origin } from '@/lib/catalog';
 
-import { Typography, Container, Box, Grid, Divider } from '@mui/material';
-import { styled } from '@mui/material/styles';
-import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
-import platforms from '@/lib/platforms';
-import Link from 'next/link';
-import TitleShadow from '@/components/styled/TitleShadow';
-import { Game } from '@/lib/platforms';
-
-function slugify(name: string): string {
-	return name
-		.toLowerCase()
-		.replace(/[()']/g, '') // remove any parentheses or apostrophes
-		.replace(/[^a-z0-9]+/g, '-') // replace any sequence of characters that are NOT a–z or 0–9 with a single hyphen
-		.replace(/^-+|-+$/g, ''); // trim hyphens from the start or end of the string
-}
-
-const TitleGrid = styled(Grid)(() => ({
-	display: 'flex',
-	alignItems: 'center',
-	'& svg': {
-		height: '3em',
-		marginRight: '1em',
-		filter: 'drop-shadow(5px 5px 0px #585d5d)',
-		width: '3em',
-	},
-	'& h1': {
-		margin: '0',
-		textShadow: '4px 3px 0 #585d5d, 7px 5px 0 rgba(0, 0, 0, 0.15)',
-	},
-}));
-
-const PlatformTitleColor = '#ffffff';
-
-const HomePage = () => {
-	return (
-		<Container maxWidth="md">
-			<Box py={4}>
-				<TitleGrid>
-					<SportsEsportsIcon />
-					<Typography variant="h1" gutterBottom sx={{ fontSize: '3rem' }}>
-						Used Video Games on Ebay
-					</Typography>
-				</TitleGrid>
-				<Divider sx={{ my: 3 }} />
-				<Grid container spacing={4}>
-					<Grid size={12}>
-						<Typography>
-							Discover the ultimate destination for used video games, where finding the
-							best deals on used video games has never been easier. Our site aggregates
-							thousands of used video games listings from US sellers only and organizes
-							them by condition—Brand New, Like New, Very Good, Good, Acceptable—and price,
-							so you can quickly spot the cheapest or the highest-quality used video games
-							available. Each listing shows the seller’s feedback score and percentage,
-							giving you confidence when buying used video games online. Whether you’re
-							hunting for classic cartridges, modern discs, or rare collector’s editions,
-							our comprehensive catalog covers all game systems, making us your go-to
-							resource for used video games on eBay. Start browsing now and experience a
-							seamless way to shop used video games by condition, price, and seller
-							reputation.
-						</Typography>
-					</Grid>
-					{platforms.map((platform) => (
-						<Grid size={{ xs: 12, md: 4 }} key={platform.slug}>
-							<Typography variant="h6" gutterBottom>
-								<Link
-									href={{
-										pathname: `/${platform.slug}`,
-										query: {
-											id: platform.id,
-											name: platform.name,
-										},
-									}}
-								>
-									<TitleShadow sx={{ color: PlatformTitleColor }}>
-										{platform.name}
-									</TitleShadow>
-								</Link>
-							</Typography>
-							<Box component="ul" sx={{ pl: 2, mt: 1 }}>
-								{platform.games.map((game: Game) => (
-									<li key={game.id}>
-										<Link
-											href={{
-												pathname: `/${platform.slug}/${slugify(game.name)}`,
-												query: {
-													id: game.id,
-													name: game.name,
-													platform: platform.name,
-												},
-											}}
-										>
-											{game.name}
-										</Link>
-									</li>
-								))}
-							</Box>
-							<Link
-								href={{
-									pathname: `/${platform.slug}`,
-									query: {
-										id: platform.id,
-										name: platform.name,
-									},
-								}}
-							>
-								<Typography sx={{ color: '#baa3a3' }} variant="subtitle1">
-									<i>&gt; all {platform.name} games</i>
-								</Typography>
-							</Link>
-						</Grid>
-					))}
-				</Grid>
-			</Box>
-		</Container>
-	);
+const platforms = all();
+const counts = [
+	['Game pages', platforms.reduce((sum, p) => sum + p.games.length, 0)],
+	['Consoles', platforms.length],
+	['Featured games', platforms.reduce((sum, p) => sum + p.featured.length, 0)],
+] as const;
+export const metadata = {
+	title: 'Used Video Games – Compare Prices on Retro & Modern Games',
+	description: `Compare used video game prices across ${platforms.length} consoles. Find retro and modern games on eBay and compare condition, shipping costs and seller feedback.`,
+	alternates: { canonical: '/' },
 };
 
-export default HomePage;
+export default function HomePage() {
+	return (
+		<div className="directory">
+			<Schema
+				value={{
+					'@type': 'WebSite',
+					'@id': origin + '/#website',
+					name: 'UsedVideo.Games',
+					url: origin + '/',
+					publisher: { '@id': origin + '/#publisher' },
+				}}
+			/>
+			<Schema
+				value={{
+					'@type': 'Organization',
+					'@id': origin + '/#publisher',
+					name: 'UsedVideo.Games',
+					url: origin + '/',
+				}}
+			/>
+			<header>
+				<h1>Compare Used Video Game Prices</h1>
+				<p>
+					From NES cartridges to PS5 discs, compare eBay listings for games located in the US.
+					Pick a console and a game to see the lowest asking prices by condition, check seller
+					feedback and compare totals including shipping when available.
+				</p>
+				<dl className="catalog-counts">
+					{counts.map(([label, count]) => (
+						<div key={label}>
+							<dt>{label}</dt>
+							<dd>{count.toLocaleString('en-US')}</dd>
+						</div>
+					))}
+				</dl>
+			</header>
+			<ConsoleDirectory platforms={platforms} />
+			<BuyerGuide />
+		</div>
+	);
+}

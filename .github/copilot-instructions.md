@@ -13,7 +13,6 @@ This file helps an AI coding agent become productive quickly in this Next.js Typ
 
 - eBay OAuth token: `lib/getEbayToken.ts` — caches token in-memory and expects environment vars `EBAY_CLIENT_ID` and `EBAY_CLIENT_SECRET`.
 - eBay proxy route: `app/api/ebay/browse/route.ts` — calls the buy/browse API and returns JSON to the client. Handle HTTP errors and return appropriate NextResponse status.
-- Client-side HTTP helper: `utils/callApi.tsx` — React hook wrapper around `axios` used by components for API calls.
 
 ## Developer workflows and commands
 
@@ -26,20 +25,18 @@ This file helps an AI coding agent become productive quickly in this Next.js Typ
 - Files under `app/` may be server or client components. Look for `'use client'` at the top to identify client components (e.g., `app/layout.tsx`).
 - Type/Component files in `Types/` are `.tsx` React components (not just type-only `.ts`), so treat them as UI building blocks.
 - Mock data: prefer `public/games/*.json` for offline UX work — `lib/mockData.ts` demonstrates how mocks are loaded.
-- Prefer small, focused components in `components/` and `gameDetailPage/` rather than adding logic to layout files.
+- Prefer small, focused components in `components/` rather than adding logic to layout files.
 
 ## Patterns to follow when editing
 
 - When modifying API requests, update `lib/getEbayToken.ts` cache behavior or token lifetime handling to avoid frequent token refreshes.
 - For external-network changes, add safe error handling in `app/api/ebay/browse/route.ts` and return JSON errors using `NextResponse.json` (status codes are already used here).
-- Use `utils/callApi.tsx` for client fetches to maintain consistent error handling in UI components.
 
 ## Files to inspect for context (examples)
 
 - `app/layout.tsx` — global layout, theme, and client directive example.
 - `app/api/ebay/browse/route.ts` — server-side proxy to eBay.
 - `lib/getEbayToken.ts` — token fetch + in-memory cache.
-- `utils/callApi.tsx` — axios-based client hook.
 - `public/games/` — sample JSON game fixtures used throughout the app.
 
 ## Safety and environment notes

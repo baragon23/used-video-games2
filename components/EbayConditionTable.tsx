@@ -24,13 +24,18 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 }));
 
 const EbayConditionTable = ({ condition, listings }: Props) => {
-	const handleRowClick = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
 	const theme = useTheme();
+	if (!listings?.length && /\brefurbished\b/i.test(condition)) return null;
 
 	return (
 		<TableContainer
 			component={Paper}
-			sx={{ backgroundColor: theme.palette.primary.main, maxHeight: 440, mb: 4, overflowX: 'auto' }}
+			sx={{
+				backgroundColor: theme.palette.primary.main,
+				maxHeight: 440,
+				mb: 4,
+				overflowX: 'auto',
+			}}
 		>
 			<Typography variant="h5" sx={{ margin: '1rem 1rem 0 1rem' }}>
 				{condition} Condition
@@ -39,8 +44,8 @@ const EbayConditionTable = ({ condition, listings }: Props) => {
 				<TableHead>
 					<TableRow>
 						<StyledTableCell>
-							Total Price
-							<Typography sx={{ fontSize: '0.6rem' }}>Includes Shipping</Typography>
+							Price
+							<Typography sx={{ fontSize: '0.6rem' }}>Includes known shipping</Typography>
 						</StyledTableCell>
 						<StyledTableCell>Seller Feedback</StyledTableCell>
 						<StyledTableCell>Description</StyledTableCell>
@@ -53,12 +58,19 @@ const EbayConditionTable = ({ condition, listings }: Props) => {
 							<TableRow
 								key={game.id}
 								hover
-								onClick={() => handleRowClick(game.url)}
 								sx={{ backgroundColor: '#616161', cursor: 'pointer' }}
 							>
 								<TableCell>{game.price}</TableCell>
 								<TableCell>{game.feedback}</TableCell>
-								<TableCell>{game.title}</TableCell>
+								<TableCell>
+									<a
+										href={game.url}
+										target="_blank"
+										rel="sponsored noopener noreferrer"
+									>
+										{game.title}
+									</a>
+								</TableCell>
 								<TableCell>{game.location}</TableCell>
 							</TableRow>
 						))

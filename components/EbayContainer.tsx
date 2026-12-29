@@ -1,111 +1,84 @@
-'use client';
-
-import { useEffect, useState } from 'react';
 import EbayConditionTable from './EbayConditionTable';
-import LoadingSpinner from './LoadingSpinner';
-import { GameListingRow } from '@/app/Types/GameListingRow';
-import EbayListing from '@/app/Types/EbayListing';
+import type { pricesFor } from '@/lib/ebay';
+import { dollars } from '@/lib/prices';
 
-interface EbayContainerProps {
-	game: string | null;
-	platform: string | null;
-}
-
-type ListingsMap = Record<string, GameListingRow[]>;
-
-const conditionOrder = [
-	'Brand New',
-	'Like New',
-	'Like New - Refurbished',
-	'Very Good',
-	'Very Good - Refurbished',
-	'Good',
-	'Good - Refurbished',
-	'Acceptable',
-	'Acceptable - Refurbished',
-];
-
-const EbayContainer = ({ game, platform }: EbayContainerProps) => {
-	const [listings, setListings] = useState<ListingsMap>({});
-	const [loading, setLoading] = useState<boolean>(true);
-	const [error, setError] = useState<string | null>(null);
-
-	useEffect(() => {
-		if (!game) return;
-
-		setLoading(true);
-		const q = `${game} ${platform ?? ''}`.trim();
-		fetch(`/api/ebay/browse?q=${encodeURIComponent(q)}`)
-			.then((response) => response.json())
-			.then((data) => {
-				setListings(groupListings(data.itemSummaries || []));
-				setError(null);
-			})
-			.catch((err) => {
-				console.error('Ebay fetch error:', err);
-				setListings({});
-				setError('Failed to load eBay listings.');
-			})
-			.finally(() => setLoading(false));
-	}, [game, platform]);
-
-	const groupListings = (listings: EbayListing[]): Record<string, GameListingRow[]> => {
-		const grouped: Record<string, GameListingRow[]> = {};
-
-		listings.forEach((item: EbayListing) => {
-
-			const price =
-				parseFloat(item.price.value) +
-				parseFloat(item.shippingOptions?.[0]?.shippingCost?.value || '0');
-
-			const formatter = new Intl.NumberFormat('en-US', {
-				style: 'currency',
-				currency: 'USD',
-				minimumFractionDigits: 2,
-				maximumFractionDigits: 2,
-			});
-
-			const totalPrice = formatter.format(price);
-
-			const row: GameListingRow = {
-				id: item.itemId,
-				price: totalPrice,
-				priceNum: price, // user created property used for ordering listings ascending
-				feedback: `${item.seller.feedbackPercentage}% (${item.seller.feedbackScore})`,
-				title: item.title,
-				location: item.itemLocation.country,
-				url: item.itemAffiliateWebUrl,
-			};
-
-			const condition = item.condition || 'Unknown';
-			if (!grouped[condition]) grouped[condition] = [];
-			grouped[condition].push(row);
-		});
-
-		// now sort each array by priceNum ascending
-		for (const cond of Object.keys(grouped)) {
-			grouped[cond].sort((a, b) => a.priceNum - b.priceNum);
-		}
-		return grouped;
-	};
-
-	if (loading) return <LoadingSpinner />;
-	if (error)
-		return (
-			<p>
-				{error}
-			</p>
-		);
-
+type Props = { game: string; platform: string; results: Awaited<ReturnType<typeof pricesFor>> };
+export default function EbayContainer({ game, platform, results }: Props) {
+	const { stats, cheapest, conditions = [] } = results ?? {};
+	const total = conditions.reduce((n, c) => n + c.rows.length, 0);
 	return (
 		<>
-			{conditionOrder.map((condition) => {
-				const rows = listings[condition] || [];
-
-				return <EbayConditionTable key={condition} condition={condition} listings={rows} />;
-			})}
+			{!results ? (
+				<p role="status">eBay prices are temporarily unavailable. Try again later.</p>
+			) : (
+				<>
+					{stats ? (
+						<p className="price-lead">
+							Used copies of {game} for {platform} start at{' '}
+							<strong>{dollars(stats.low / 100)}</strong>. The average asking price is{' '}
+							<strong>{dollars(stats.mean / 100)}</strong> across {stats.count} used{' '}
+							{stats.count === 1 ? 'listing' : 'listings'} with known shipping.
+						</p>
+					) : (
+						<p>
+							{total
+								? 'No used copies with a known shipping cost in this sample.'
+								: 'No matching physical copies in this search.'}
+						</p>
+					)}
+					<p className="price-note">
+						Checked{' '}
+						<time dateTime={new Date(results.checked).toISOString()}>
+							{new Date(results.checked).toISOString().slice(0, 16).replace('T', ' ')} UTC
+						</time>
+						. Matched {total} of {results.sample} fixed-price results. Totals include known
+						shipping before tax. Asking prices may change.
+					</p>
+					{cheapest && (
+						<p>
+							Lowest total across all conditions{' '}
+							<a href={cheapest.url} target="_blank" rel="sponsored noopener noreferrer">
+								{cheapest.price} · {cheapest.title}
+							</a>
+						</p>
+					)}
+					{total > 0 && (
+						<>
+							<div style={{ overflowX: 'auto' }}>
+								<table className="summary" aria-label="Asking prices by condition">
+									<thead>
+										<tr>
+											<th>Condition</th>
+											<th>Low</th>
+											<th>Average</th>
+											<th>Known shipping / Total</th>
+										</tr>
+									</thead>
+									<tbody>
+										{conditions.map((c) => (
+											<tr key={c.condition}>
+												<th scope="row">{c.condition}</th>
+												<td>{c.low ?? '—'}</td>
+												<td>{c.average ?? '—'}</td>
+												<td>
+													{c.count} / {c.rows.length}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+							<p className="price-note">
+								Listings with unknown shipping appear below but do not affect the low or
+								average. New and refurbished listings are separate from used totals.
+							</p>
+						</>
+					)}
+				</>
+			)}
+			{conditions.map((c) => (
+				<EbayConditionTable key={c.condition} condition={c.condition} listings={c.rows} />
+			))}
 		</>
 	);
-};
-
-export default EbayContainer;
+}

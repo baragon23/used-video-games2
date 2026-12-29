@@ -1,18 +1,16 @@
-import { Grid, Typography } from '@mui/material';
 import Link from 'next/link';
 
-const year = new Date().getFullYear();
-
-const Footer = () => {
+export default function Footer() {
 	return (
-		<Grid container sx={{ marginTop: 'auto', padding: '1rem 0' }}>
-			<Grid size={12} display="flex" justifyContent="center" alignItems="center">
-				<Typography>
-					<Link href="/">©{`${year} UsedVideo.Games`}</Link>
-				</Typography>
-			</Grid>
-		</Grid>
+		<footer className="site-footer">
+			<p id="affiliate-disclosure">
+				UsedVideo.Games may earn a commission when you buy through our eBay links.
+			</p>
+			<nav aria-label="Footer">
+				<Link href="/">© {new Date().getFullYear()} UsedVideo.Games</Link>
+				<Link href="/privacy#affiliate-links">Affiliate disclosure</Link>
+				<Link href="/privacy">Privacy policy</Link>
+			</nav>
+		</footer>
 	);
-};
-
-export default Footer;
+}
